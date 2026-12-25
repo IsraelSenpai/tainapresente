@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#190d19">
+  <title>De Israel para Tainá</title>
+  <style>
+    :root {
+      --ink: #190d19;
+      --plum: #321629;
+      --wine: #642b45;
+      --rose: #d8899d;
+      --blush: #f3c9c5;
+      --gold: #e8c49d;
+      --paper: #fff7ef;
+      --scroll: 0;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; color: var(--paper); background: var(--ink);
+      font-family: Georgia, "Times New Roman", serif; overflow-x: hidden;
+    }
+    button { font: inherit; }
+    .intro {
+      position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+      padding: 24px; text-align: center;
+      background:
+        radial-gradient(ellipse at 50% 70%, #71334e 0%, transparent 48%),
+        linear-gradient(145deg, #100912, #2c1428 65%, #170d1b);
+      transition: opacity 1s ease, visibility 1s ease;
+    }
+    .intro::before, .intro::after {
+      content: ""; position: absolute; border: 1px solid #e8c49d44;
+      width: min(75vw, 440px); aspect-ratio: 1; border-radius: 50%;
+      animation: orbit 28s linear infinite; pointer-events: none;
+    }
+    .intro::after { width: min(90vw, 540px); animation-direction: reverse; opacity: .5; }
+    .intro.hidden { opacity: 0; visibility: hidden; }
+    .intro-content { position: relative; z-index: 1; max-width: 520px; }
+    .eyebrow { color: var(--gold); text-transform: uppercase; letter-spacing: .28em; font: 11px Arial, sans-serif; }
+    .seal {
+      width: 86px; height: 86px; margin: 30px auto 24px; border-radius: 50%;
+      display: grid; place-items: center; color: #fff0e6; font-size: 36px;
+      background: radial-gradient(circle at 35% 30%, #e9aaba, #9b4665 72%);
+      box-shadow: 0 0 55px #e28ba955, inset 0 2px 8px #fff7;
+    }
+    .intro h1 { font-size: clamp(38px, 8vw, 66px); font-weight: 400; margin: 0 0 12px; }
+    .intro p { color: #e9cbd2; line-height: 1.8; }
+    .open-btn {
+      margin-top: 22px; padding: 14px 25px; border-radius: 40px;
+      border: 1px solid #e8c49d; color: #fff7ef; background: #ffffff0c;
+      cursor: pointer; letter-spacing: .08em; transition: .25s;
+    }
+    .open-btn:hover { background: #e8c49d22; transform: translateY(-2px); }
+    .hero {
+      min-height: 100svh; position: relative; display: grid; place-items: center;
+      text-align: center; isolation: isolate; overflow: hidden;
+      background: linear-gradient(155deg, #130b19 0%, #51253e 55%, #9b4d65 100%);
+    }
+    .hero::before {
+      content: ""; position: absolute; z-index: -1; inset: -15%;
+      background:
+        radial-gradient(ellipse at 18% 25%, #f4c7a533, transparent 28%),
+        radial-gradient(ellipse at 82% 70%, #f4a9c533, transparent 32%),
+        radial-gradient(ellipse at 50% 50%, #fff2e411, transparent 50%);
+      transform: translate3d(0, var(--hero-shift, 0px), 0);
+    }
+    .stars { position: absolute; inset: 0; pointer-events: none; opacity: .55;
+      background-image: radial-gradient(#fff 1px, transparent 1.6px), radial-gradient(#f4c9b7 1px, transparent 1.5px);
+      background-size: 73px 73px, 113px 113px; background-position: 0 0, 35px 48px;
+      mask-image: linear-gradient(to bottom, black, transparent 95%);
+    }
+    .hero-content { max-width: 850px; padding: 100px 22px 125px; animation: rise 1.4s ease both; }
+    .hero h1 { font-size: clamp(58px, 12vw, 120px); font-weight: 400; line-height: .9; margin: 22px 0; }
+    .hero h1 em { color: var(--blush); font-weight: 400; }
+    .hero p { max-width: 590px; margin: 24px auto 0; color: #f7e2df; font-size: clamp(16px, 2.5vw, 20px); line-height: 1.85; }
+    .scroll-hint { position: absolute; bottom: 28px; left: 0; right: 0; font: 10px Arial,sans-serif; letter-spacing: .25em; color: #f2d8d4; }
+    .scroll-hint span { display: block; font-size: 22px; margin-top: 8px; animation: bob 1.7s infinite; }
+    .scene {
+      min-height: 82vh; display: grid; place-items: center; text-align: center;
+      position: relative; isolation: isolate; overflow: hidden; padding: 80px 20px;
+      background: linear-gradient(180deg, #54263f, #251322 90%);
+    }
+    .scene::before {
+      content: ""; position: absolute; inset: -20%; z-index: -1;
+      background: radial-gradient(ellipse at 50% 65%, #d47c8b66, transparent 38%),
+                  radial-gradient(ellipse at 50% 100%, #f2bd9b33, transparent 45%);
+      transform: translate3d(0, var(--scene-shift, 0px), 0);
+    }
+    .moon {
+      width: clamp(130px, 25vw, 230px); aspect-ratio: 1; margin: 0 auto 42px;
+      border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff9e8, #f2c8b4 64%, #d88c9d);
+      box-shadow: 0 0 70px #ffd6c766, 0 0 180px #f5b5c033;
+    }
+    .scene h2, .memory h2 { font-size: clamp(38px, 7vw, 76px); line-height: 1.05; font-weight: 400; margin: 0 0 20px; }
+    .scene p, .memory p { max-width: 690px; margin: auto; color: #f4dfe0; font-size: 18px; line-height: 1.95; }
+    .letter-wrap {
+      padding: 120px 20px; display: grid; place-items: center;
+      background: radial-gradient(ellipse at 50% 0%, #f5d9d2, #f8eee6 65%);
+      color: #482638;
+    }
+    .letter {
+      position: relative; width: min(100%, 760px); padding: clamp(34px, 7vw, 76px);
+      background: #fffaf5; border: 1px solid #e7cfc4;
+      box-shadow: 0 28px 90px #3b1c2b24;
+    }
+    .letter::before { content: "♡"; position: absolute; top: -27px; left: 50%; transform: translateX(-50%); padding: 0 14px; background: #f5e3dc; color: #ad5d78; font-size: 38px; }
+    .letter .eyebrow { color: #a65b72; text-align: center; }
+    .letter h2 { text-align: center; font-size: clamp(37px, 6vw, 60px); font-weight: 400; margin: 15px 0 35px; }
+    .letter p { font-size: 17px; line-height: 2.05; white-space: pre-line; }
+    .signature { text-align: right; color: #9e526d; font-style: italic; font-size: 22px !important; margin-top: 35px; }
+    .memory {
+      min-height: 75vh; display: grid; place-items: center; text-align: center;
+      padding: 100px 22px; background: linear-gradient(135deg, #241322, #71344f);
+      position: relative; overflow: hidden; isolation: isolate;
+    }
+    .memory::before { content: "✦"; position: absolute; font-size: 320px; color: #ffffff08; transform: translate3d(0, var(--memory-shift, 0px), 0); z-index: -1; }
+    .memory .eyebrow { margin-bottom: 22px; }
+    .finale {
+      min-height: 90vh; display: grid; place-items: center; text-align: center;
+      padding: 100px 22px; background: radial-gradient(ellipse at 50% 45%, #54243e, #160b18 70%);
+    }
+    .finale h2 { font-size: clamp(58px, 12vw, 120px); font-weight: 400; line-height: .95; margin: 25px 0; }
+    .finale h2 span { color: #e99bb0; font-style: italic; }
+    .finale p { color: var(--gold); font: 11px Arial,sans-serif; letter-spacing: .24em; line-height: 2; }
+    .heart { display: inline-block; color: #e99bb0; animation: pulse 1.7s infinite; }
+    footer { padding: 25px; text-align: center; color: #c9a5ae; background: #100912; font: 10px Arial,sans-serif; letter-spacing: .17em; }
+    .sound-btn {
+      position: fixed; z-index: 10; right: 16px; bottom: 16px; border-radius: 40px;
+      padding: 11px 15px; border: 1px solid #f7d5d077; background: #241322dd;
+      color: #fff4ed; cursor: pointer; font: 12px Arial,sans-serif; backdrop-filter: blur(10px);
+    }
+
+    /* Nova seção: a história de vocês */
+    .story-section {
+      position: relative; isolation: isolate; overflow: hidden;
+      padding: clamp(76px, 10vw, 130px) 20px;
+      color: #fff4fb;
+      background:
+        radial-gradient(ellipse at 15% 18%, #e34bd455, transparent 38%),
+        radial-gradient(ellipse at 88% 78%, #bd36d655, transparent 42%),
+        linear-gradient(145deg, #351044 0%, #651477 48%, #40104f 100%);
+    }
+    .story-section::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      opacity: .28;
+      background-image: radial-gradient(#fff 1px, transparent 1.6px), radial-gradient(#f8b9ff 1px, transparent 1.5px);
+      background-size: 83px 83px, 127px 127px;
+      background-position: 10px 12px, 48px 61px;
+      mask-image: linear-gradient(to bottom, black, transparent 95%);
+    }
+    .story-inner { width: min(100%, 900px); margin: 0 auto; }
+    .story-heading { text-align: center; margin: 0 auto 34px; }
+    .story-heading .eyebrow { color: #f5c5f2; }
+    .story-heading h2 {
+      max-width: 820px; margin: 18px auto 0;
+      font-size: clamp(42px, 8vw, 78px); line-height: .98;
+      font-weight: 400; letter-spacing: -.035em;
+      text-wrap: balance;
+    }
+    .story-heading h2 span { color: #ffc4ed; }
+    .story-divider {
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+      width: min(100%, 440px); margin: 25px auto 0; color: #f4a9e8;
+      font-size: 22px;
+    }
+    .story-divider::before, .story-divider::after {
+      content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, transparent, #f4a9e888);
+    }
+    .story-divider::after { transform: scaleX(-1); }
+    .story-cards { display: grid; gap: 15px; }
+    .story-card {
+      padding: clamp(21px, 3.5vw, 30px);
+      border: 1px solid #f7c4f077; border-radius: 19px;
+      background: linear-gradient(120deg, #ffffff16, #ffffff09);
+      box-shadow: 0 15px 45px #21072b24, inset 0 1px 0 #ffffff18;
+      backdrop-filter: blur(8px);
+      transition: transform .3s ease, border-color .3s ease, background .3s ease;
+    }
+    .story-card:hover { transform: translateY(-3px); border-color: #ffc4edaa; background: #ffffff1c; }
+    .story-card h3 {
+      display: flex; align-items: center; gap: 12px;
+      margin: 0 0 13px; color: #ffc9ef;
+      font: 700 11px/1.5 Arial, sans-serif; letter-spacing: .19em;
+      text-transform: uppercase;
+    }
+    .story-card h3::after { content: ""; height: 1px; flex: 1; background: #f7c4f055; }
+    .story-card p { margin: 0; color: #fff0fb; font-size: clamp(15px, 1.8vw, 17px); line-height: 1.9; }
+    .story-quote {
+      max-width: 760px; margin: 27px auto 0; text-align: center;
+      color: #f9d8f1; font-size: clamp(15px, 2vw, 18px);
+      font-style: italic; line-height: 1.8;
+    }
+    .story-quote span { color: #ffb9e8; }
+    @media (max-width: 600px) {
+      .story-section { padding-left: 16px; padding-right: 16px; }
+      .story-card { border-radius: 15px; }
+      .story-card h3 { letter-spacing: .13em; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .story-card { transition: none; }
+    }
+
+    @keyframes rise { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: none; } }
+    @keyframes bob { 50% { transform: translateY(7px); } }
+    @keyframes pulse { 50% { transform: scale(1.18); } }
+    @keyframes orbit { to { transform: rotate(360deg); } }
+    @media (max-width: 700px) {
+      .hero::before, .scene::before, .memory::before { will-change: transform; }
+      .scene { min-height: 76vh; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="intro" id="intro">
+    <div class="intro-content">
+      <div class="eyebrow">um presente feito com carinho</div>
+      <div class="seal">♡</div>
+      <h1>Para Tainá</h1>
+      <p>Preparei um pequeno cantinho para você.<br>Quando estiver pronta, abra seu presente.</p>
+      <button class="open-btn" id="openButton">ABRIR MEU PRESENTE</button>
+    </div>
+  </div>
+
+  <button class="sound-btn" id="soundButton" type="button">♫ Som ambiente: desligado</button>
+
+  <header class="hero">
+    <div class="stars"></div>
+    <div class="hero-content">
+      <div class="eyebrow">de Israel para a mulher da minha vida</div>
+      <h1>Minha<br><em>Tainá.</em></h1>
+      <p>Existem sentimentos que merecem mais do que uma mensagem. Por isso, preparei este pequeno universo para lembrar o quanto você é especial.</p>
+    </div>
+    <div class="scroll-hint">CONTINUE DESCENDO <span>⌄</span></div>
+  </header>
+
+  <main>
+
+    <section class="story-section" aria-labelledby="story-title">
+      <div class="story-inner">
+        <header class="story-heading">
+          <div class="eyebrow">o começo de uma história inesquecível</div>
+          <h2 id="story-title">Foi na padaria<br><span>que tudo começou.</span></h2>
+          <div class="story-divider" aria-hidden="true">♡</div>
+        </header>
+
+        <div class="story-cards">
+          <article class="story-card">
+            <h3>01 · O encontro</h3>
+            <p>Eu ainda lembro daquele dia em que você chegou à minha loja para me ajudar no balcão da padaria. Entre pães, conversas e a rotina daquele lugar, fui ficando ali com você, te ajudando e encontrando motivos para prolongar cada instante. Talvez, para quem olhasse de fora, fosse só mais um dia comum. Mas, para mim, havia algo diferente acontecendo: uma conexão que eu não sabia explicar, um sentimento único que nasceu sem pedir licença.</p>
+          </article>
+
+          <article class="story-card">
+            <h3>02 · A primeira mensagem</h3>
+            <p>Quando chegou a hora de ir embora, passei meu número para você e segui meu caminho. Mas meus pensamentos ficaram naquela padaria, naquele encontro e, principalmente, em você. Fui embora torcendo em silêncio para que meu celular tocasse, para que aquela vontade de te conhecer melhor também tivesse despertado em você. E então sua mensagem chegou. Pode parecer um gesto simples, mas naquele momento ela abriu uma porta que mudou a minha história.</p>
+          </article>
+
+          <article class="story-card">
+            <h3>03 · A pracinha, à noite</h3>
+            <p>E tudo foi acontecendo, ficando mais bonito, até chegar o nosso pedido de namoro. Não foi em um cenário grandioso, nem em um lugar preparado para parecer perfeito. Foi numa pracinha simples, à noite, de um jeito improvisado — e talvez por isso tão nosso. Naquele instante, o mundo pareceu diminuir o ritmo. Tudo ao redor perdeu a importância; eu só conseguia olhar para você. Para mim, aquele momento foi imenso. Porque não era o lugar que o tornava especial: era você, era nós dois, era o começo que eu tanto desejava.</p>
+          </article>
+        </div>
+
+        <p class="story-quote">Às vezes, as histórias mais bonitas começam nos lugares mais comuns. A nossa começou entre o balcão de uma padaria e uma mensagem esperada com o coração cheio de esperança. <span>♥</span></p>
+      </div>
+    </section>
+    <section class="scene">
+      <div>
+        <div class="moon" aria-hidden="true"></div>
+        <h2>Você ilumina<br>meus dias.</h2>
+        <p>Assim como a lua encontra seu espaço na imensidão do céu, você encontrou um lugar muito especial na minha vida. E, desde então, tantas coisas ganharam um brilho diferente.</p>
+      </div>
+    </section>
+
+    <section class="letter-wrap">
+      <article class="letter">
+        <div class="eyebrow">com carinho, para você</div>
+        <h2>Uma carta para Tainá</h2>
+        <p>Meu amor,
+
+Às vezes, as palavras parecem pequenas diante de tudo aquilo que sentimos. Ainda assim, quero tentar colocar um pouquinho do meu carinho nesta carta.
+
+Gosto de saber que, entre tantas pessoas e tantos caminhos, nossas histórias se encontraram. Gosto dos detalhes, das conversas, dos sorrisos e de tudo aquilo que faz os nossos momentos serem únicos.
+
+Não prometo que todos os dias serão perfeitos, mas desejo continuar construindo ao seu lado uma história feita de respeito, cuidado, parceria e carinho.
+
+Que nunca nos faltem motivos para sorrir, sonhos para compartilhar e vontade de fazer dar certo. Quero que você se lembre sempre de que é especial e merece receber todo o carinho do mundo.
+
+Este site é só uma pequena lembrança de um sentimento que não cabe inteiro em uma página.</p>
+        <p class="signature">Com amor, Israel. <span class="heart">♥</span></p>
+      </article>
+    </section>
+
+    <section class="memory">
+      <div>
+        <div class="eyebrow">capítulo por capítulo</div>
+        <h2>Ainda temos<br>tanto para viver.</h2>
+        <p>Não precisamos de uma história perfeita. Quero uma história verdadeira: feita de pequenas alegrias, apoio nos dias difíceis, descobertas, planos e lembranças que ainda vamos criar.</p>
+      </div>
+    </section>
+
+    <section class="finale">
+      <div>
+        <div class="eyebrow">se eu pudesse escolher uma palavra...</div>
+        <h2>Seria<br><span>você.</span></h2>
+        <p>DE ISRAEL PARA TAINÁ<br><span class="heart">♥</span></p>
+      </div>
+    </section>
+  </main>
+  <footer>FEITO COM CARINHO · PARA TAINÁ</footer>
+
+  <script>
+    const intro = document.getElementById("intro");
+    document.getElementById("openButton").addEventListener("click", () => {
+      intro.classList.add("hidden");
+      window.setTimeout(() => intro.remove(), 1100);
+    });
+
+    // Parallax por camadas: calcula deslocamentos em pixels (compatível com mobile).
+    const root = document.documentElement;
+    let scheduled = false;
+    function updateParallax() {
+      const y = window.scrollY || window.pageYOffset || 0;
+      root.style.setProperty("--hero-shift", `${y * 0.16}px`);
+      root.style.setProperty("--scene-shift", `${y * -0.10}px`);
+      root.style.setProperty("--memory-shift", `${y * -0.08}px`);
+      scheduled = false;
+    }
+    function requestParallaxUpdate() {
+      if (scheduled) return;
+      scheduled = true;
+      window.requestAnimationFrame(updateParallax);
+    }
+    window.addEventListener("scroll", requestParallaxUpdate, { passive: true });
+    window.addEventListener("resize", requestParallaxUpdate);
+    updateParallax();
+
+    // Paisagem sonora suave feita no navegador (sem arquivo externo).
+    // O áudio só começa depois do toque no botão, como exigem os navegadores móveis.
+    let audioContext = null;
+    let voices = [];
+    let soundOn = false;
+    const soundButton = document.getElementById("soundButton");
+
+    async function startAmbientSound() {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) throw new Error("Este navegador não oferece suporte a áudio Web.");
+      if (!audioContext) audioContext = new AudioContextClass();
+      if (audioContext.state === "suspended") await audioContext.resume();
+
+      // Dois tons harmônicos com volume baixo criam um fundo contínuo e macio.
+      const master = audioContext.createGain();
+      master.gain.setValueAtTime(0.0001, audioContext.currentTime);
+      master.gain.linearRampToValueAtTime(0.035, audioContext.currentTime + 1.5);
+      master.connect(audioContext.destination);
+
+      const notes = [130.81, 196.00, 261.63];
+      voices = notes.map((frequency, index) => {
+        const oscillator = audioContext.createOscillator();
+        const voiceGain = audioContext.createGain();
+        oscillator.type = index === 1 ? "sine" : "triangle";
+        oscillator.frequency.value = frequency;
+        voiceGain.gain.value = index === 0 ? 0.34 : 0.16;
+        oscillator.connect(voiceGain);
+        voiceGain.connect(master);
+        oscillator.start();
+        return oscillator;
+      });
+      voices.push(master);
+    }
+
+    function stopAmbientSound() {
+      if (!audioContext || voices.length === 0) return;
+      const now = audioContext.currentTime;
+      const master = voices[voices.length - 1];
+      master.gain.cancelScheduledValues(now);
+      master.gain.setValueAtTime(Math.max(master.gain.value, 0.0001), now);
+      master.gain.linearRampToValueAtTime(0.0001, now + 0.5);
+      const oldVoices = voices.slice(0, -1);
+      window.setTimeout(() => {
+        oldVoices.forEach(voice => {
+          try { voice.stop(); voice.disconnect(); } catch (_) {}
+        });
+        master.disconnect();
+        voices = [];
+      }, 600);
+    }
+
+    soundButton.addEventListener("click", async () => {
+      soundButton.disabled = true;
+      try {
+        if (!soundOn) {
+          await startAmbientSound();
+          soundOn = true;
+          soundButton.textContent = "♫ Som ambiente: ligado";
+        } else {
+          stopAmbientSound();
+          soundOn = false;
+          soundButton.textContent = "♫ Som ambiente: desligado";
+        }
+      } catch (error) {
+        soundButton.textContent = "Toque para tentar o som";
+        console.warn("Não foi possível iniciar o áudio:", error);
+      } finally {
+        soundButton.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
